@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOX — Admin Panel</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="shell">
+
+<header class="top">
+    <div class="brand">
+        <div class="logo">V</div>
+        <div>
+            <h1>VOX ADMIN</h1>
+            <p>Panel zarządzania</p>
+        </div>
+    </div>
+
+    <form method="post" action="/admin/logout">
+        <button type="submit">Wyloguj</button>
+    </form>
+</header>
+
+<section class="hero">
+    <div>
+        <p class="eyebrow">CENTRUM ZARZĄDZANIA</p>
+        <h2>Admin<br><span>Dashboard.</span></h2>
+        <p class="sub">Kontrola pokoi i uczestników.</p>
+    </div>
+</section>
+
+<section class="grid">
+    <div class="card">
+        <p class="hint">AKTYWNE POKOJE</p>
+        <h2>{{ rooms|length }}</h2>
+    </div>
+
+    <div class="card">
+        <p class="hint">UCZESTNICY ONLINE</p>
+        <h2>{{ total_users }}</h2>
+    </div>
+</section>
+
+<h2 style="margin-top:35px">Pokoje głosowe</h2>
+
+{% if rooms %}
+    {% for room in rooms %}
+    <section class="card" style="margin-top:15px">
+        <div class="section-head">
+            <div>
+                <h3>{{ room.name }}</h3>
+                <p class="hint">{{ room.count }} uczestników</p>
+            </div>
+
+            <form method="post" action="/admin/close/{{ room.name }}"
+                  onsubmit="return confirm('Zamknąć cały pokój?')">
+                <button class="danger" type="submit">Zamknij pokój</button>
+            </form>
+        </div>
+
+        {% for user in room.users %}
+        <div class="participant" style="margin-top:10px">
+            <strong>{{ user.nickname }}</strong>
+
+            <form method="post"
+                  action="/admin/kick/{{ room.name }}/{{ user.id }}"
+                  onsubmit="return confirm('Usunąć uczestnika?')">
+                <button class="danger" type="submit">Usuń</button>
+            </form>
+        </div>
+        {% endfor %}
+    </section>
+    {% endfor %}
+{% else %}
+    <section class="card">
+        <p class="empty">Aktualnie nie ma aktywnych pokoi.</p>
+    </section>
+{% endif %}
+
+</main>
+</body>
+</html>
